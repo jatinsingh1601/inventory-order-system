@@ -1,0 +1,136 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Theme tokens (rgb triplets so Tailwind alpha works) ---------- */
+:root {
+  /* Light theme (Stripe/Notion-ish) */
+  --bg: 244 246 251;
+  --surface: 255 255 255;
+  --surface-2: 246 248 252;
+  --border: 226 231 240;
+  --text: 17 24 39;
+  --muted: 100 116 139;
+  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 12px 32px -14px rgba(16,24,40,.22);
+  --grid: 15 23 42;
+  --glow1: rgba(99,102,241,.16);
+  --glow2: rgba(168,85,247,.12);
+  --glow3: rgba(16,185,129,.10);
+}
+.dark {
+  /* Vibrant dark (Linear/Vercel-ish) */
+  --bg: 9 11 22;
+  --surface: 18 22 39;
+  --surface-2: 26 31 52;
+  --border: 39 46 73;
+  --text: 232 235 245;
+  --muted: 148 163 184;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 18px 40px -18px rgba(0,0,0,.7);
+  --grid: 255 255 255;
+  --glow1: rgba(99,102,241,.30);
+  --glow2: rgba(168,85,247,.22);
+  --glow3: rgba(16,185,129,.16);
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  color: rgb(var(--text));
+  background: rgb(var(--bg));
+  transition: background-color .3s ease, color .3s ease;
+  overflow-x: hidden;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-surface shadow-[var(--shadow)];
+  }
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-glow hover:border-brand-400/40;
+  }
+
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl px-4 py-2.5
+           text-sm font-semibold transition-all duration-200 active:scale-[.97]
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn text-white shadow-glow
+           bg-gradient-to-r from-brand-600 to-brand-500
+           hover:from-brand-500 hover:to-brand-400 hover:shadow-[0_10px_36px_-8px_rgba(99,102,241,.7)];
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-surface2 text-content hover:bg-line/40;
+  }
+  .btn-danger { @apply btn bg-rose-500 text-white hover:bg-rose-600; }
+  .btn-xs { @apply relative overflow-hidden rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95; }
+
+  .input {
+    @apply w-full rounded-xl border border-line bg-surface2 px-3.5 py-2.5
+           text-sm text-content placeholder:text-muted outline-none
+           transition focus:border-brand-400 focus:ring-2 focus:ring-brand-500/25;
+  }
+  .label { @apply mb-1.5 block text-xs font-medium text-muted; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold; }
+  .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted; }
+  .td { @apply px-4 py-3 text-sm text-content; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold; }
+}
+
+/* ---------- Shine sweep on primary buttons ---------- */
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -120%;
+  width: 60%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+  transform: skewX(-18deg);
+  transition: left .6s ease;
+}
+.btn-primary:hover::after { left: 140%; }
+
+/* ---------- Keyframes ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pop  { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes floatA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.08); } }
+@keyframes floatB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-50px,40px) scale(1.12); } }
+@keyframes floatC { 0%,100% { transform: translate(0,0); } 50% { transform: translate(30px,30px); } }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(16,185,129,.5); }
+  70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+  100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+}
+@keyframes growBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes shimmer { 100% { background-position: 200% 0; } }
+
+/* ---------- Utilities ---------- */
+.animate-rise { animation: rise .55s cubic-bezier(.22,1,.36,1) both; }
+.animate-pop  { animation: pop .18s ease-out both; }
+.live-dot { animation: pulseRing 2s infinite; }
+.bar-grow { transform-origin: left; animation: growBar .9s cubic-bezier(.22,1,.36,1) both; }
+.skeleton {
+  background: linear-gradient(90deg, rgb(var(--surface-2)) 25%, rgb(var(--border)/.6) 37%, rgb(var(--surface-2)) 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+/* Decorative floating aurora blobs (behind everything) */
+.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.aurora span {
+  position: absolute; border-radius: 9999px; filter: blur(70px); opacity: .9;
+}
+.aurora .b1 { top: -160px; right: -120px; width: 480px; height: 480px; background: var(--glow1); animation: floatA 18s ease-in-out infinite; }
+.aurora .b2 { bottom: -180px; left: -140px; width: 520px; height: 520px; background: var(--glow2); animation: floatB 22s ease-in-out infinite; }
+.aurora .b3 { top: 30%; left: 40%; width: 360px; height: 360px; background: var(--glow3); animation: floatC 20s ease-in-out infinite; }
+
+/* Scrollbars */
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: rgb(var(--border)); border-radius: 999px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before { animation: none !important; transition: none !important; }
+}
